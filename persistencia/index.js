@@ -5,6 +5,7 @@ const ContextoPersistencia = require("./ContextoPersistencia");
 const BolsinRepositorio = require("./repositorios/BolsinRepositorio");
 const EstadoRepositorio = require("./repositorios/EstadoRepositorio");
 const UsuarioRepositorio = require("./repositorios/UsuarioRepositorio");
+const VisorDatos = require("./VisorDatos");
 const { sembrar } = require("./seed/datosIniciales");
 
 /**
@@ -28,6 +29,8 @@ function crearPersistencia(opciones = {}) {
 
   return {
     repositorios,
+    /** Lectura de la base para el visor de datos (/datos). No pasa por el dominio. */
+    visorDatos: new VisorDatos(sequelize),
 
     /** Crea las tablas y, si la base está vacía, carga los datos iniciales. */
     async inicializar({ reiniciar = false, sembrarDatos = true } = {}) {

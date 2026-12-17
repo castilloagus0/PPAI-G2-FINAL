@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Datos guardados · Gestión de Bolsines</title>
+    <link rel="stylesheet" href="/visor/visor.css" />
+  </head>
+  <body>
+    <header class="barra">
+      <div>
+        <h1>Datos guardados</h1>
+        <p>Contenido de la base SQLite, de solo lectura. Se actualiza cada vez que tocás «Actualizar».</p>
+      </div>
+      <div class="acciones">
+        <button id="btnActualizar" type="button">Actualizar</button>
+        <a href="/">← Volver a Registrar recepción</a>
+      </div>
+    </header>
+
+    <nav class="pestanias" role="tablist" aria-label="Secciones">
+      <button role="tab" aria-selected="true" data-seccion="historiales">Historiales de estado</button>
+      <button role="tab" aria-selected="false" data-seccion="tablas">Todas las tablas</button>
+    </nav>
+
+    <main>
+      <section id="historiales">
+        <label class="filtro">Filtrar por bolsín, remito o documentación
+          <input id="filtro" type="search" placeholder="Ej.: B-9843-XC, RM-2023-00124, DOC-445" />
+        </label>
+        <p class="ayuda">La fila resaltada es el cambio de estado <strong>vigente</strong> (sin fecha de fin). Cada historial tiene exactamente uno.</p>
+        <h2>Bolsines</h2>
+        <div id="histBolsin"></div>
+        <h2>Remitos</h2>
+        <div id="histRemito"></div>
+        <h2>Documentación</h2>
+        <div id="histDocumentacion"></div>
+      </section>
+
+      <section id="tablas" hidden>
+        <div id="listaTablas"></div>
+      </section>
+    </main>
+
+    <p id="error" class="error" hidden></p>
+    <script src="/visor/visor.js"></script>
+  </body>
+</html>

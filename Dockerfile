@@ -23,6 +23,7 @@ COPY package.json ./
 COPY clases ./clases
 COPY gestor ./gestor
 COPY pantalla ./pantalla
+COPY visor ./visor
 COPY persistencia ./persistencia
 COPY server.js ./
 

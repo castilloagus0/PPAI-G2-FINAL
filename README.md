@@ -64,7 +64,14 @@ docker compose down -v           # detener y borrar la base
 
 La carpeta `data/` no se sube al repositorio porque está en `.gitignore`.
 
-### Ver el contenido
+### Ver el contenido desde el sistema (sin instalar nada)
+
+Con el servidor corriendo, entrá a **http://localhost:3000/datos**, o tocá **Datos guardados** en el menú lateral. La página es de solo lectura.
+
+- **Historiales de estado:** muestra los cambios de estado de bolsines, remitos y documentación, con su fecha de inicio, su fecha de fin y el responsable. La fila resaltada es el cambio vigente. Después de registrar una recepción, tocá **Actualizar** para ver los estados nuevos. Podés filtrar por número de precinto, de remito o de documentación.
+- **Todas las tablas:** muestra el contenido completo de cada tabla de la base. Las contraseñas no se muestran.
+
+### Ver el contenido con otros programas
 
 Cualquiera de estas opciones sirve. Ninguna es necesaria para correr el sistema.
 
@@ -111,6 +118,7 @@ gestor/        GestorRegistrarRecepcionBolsin y el punto de inclusión del CU 29
 pantalla/      PantallaRegistrarRecepcionBolsin (HTML, CSS y JS del navegador)
 persistencia/  Modelos Sequelize, mappers, repositorios y datos iniciales
 scripts/       Control de trazabilidad análisis ↔ código
+visor/         Página «Datos guardados» (/datos), de solo lectura
 test/          Tests con node:test
 server.js      Servidor HTTP: comunica la pantalla con el gestor
 ```

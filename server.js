@@ -38,6 +38,7 @@ class PantallaRegistrarRecepcionBolsinRemota {
 }
 
 let gestor;
+let visorDatos;
 const pantallaRemota = new PantallaRegistrarRecepcionBolsinRemota();
 // El gestor tiene estado (un solo encargado logueado): los pedidos se atienden de a uno.
 let cola = Promise.resolve();
@@ -62,6 +63,19 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && url.pathname.startsWith("/pantalla/")) {
       return servirArchivo(res, path.join(__dirname, url.pathname));
+    }
+    // Visor de datos guardados (solo lectura, fuera del CU 28).
+    if (req.method === "GET" && url.pathname === "/datos") {
+      return servirArchivo(res, path.join(__dirname, "visor", "index.html"));
+    }
+    if (req.method === "GET" && url.pathname.startsWith("/visor/")) {
+      return servirArchivo(res, path.join(__dirname, url.pathname));
+    }
+    if (req.method === "GET" && url.pathname === "/api/datos") {
+      return enviarJson(res, 200, await enCola(async () => ({
+        historiales: await visorDatos.historiales(),
+        tablas: await visorDatos.tablas(),
+      })));
     }
 
     const mensaje = url.pathname.match(/^\/api\/gestor\/([A-Za-z]+)$/)?.[1];
@@ -89,6 +103,7 @@ const server = http.createServer(async (req, res) => {
 async function iniciar() {
   const persistencia = crearPersistencia();
   await persistencia.inicializar();
+  visorDatos = persistencia.visorDatos;
   const usuario = await persistencia.repositorios.usuarios.buscarPorNombre(NOMBRE_USUARIO);
   if (!usuario) throw new Error(`No existe el usuario «${NOMBRE_USUARIO}».`);
   gestor = new GestorRegistrarRecepcionBolsin(
@@ -98,6 +113,7 @@ async function iniciar() {
   );
   server.listen(PORT, () => {
     console.log(`Servidor iniciado en http://localhost:${PORT} (usuario: ${NOMBRE_USUARIO})`);
+    console.log(`Datos guardados: http://localhost:${PORT}/datos`);
   });
 }
 
@@ -108,8 +124,8 @@ iniciar().catch((error) => {
 
 function servirArchivo(res, rutaArchivo) {
   const rutaNormalizada = path.normalize(rutaArchivo);
-  const raizPantalla = path.join(__dirname, "pantalla");
-  if (!rutaNormalizada.startsWith(raizPantalla + path.sep)) {
+  const raices = ["pantalla", "visor"].map((carpeta) => path.join(__dirname, carpeta) + path.sep);
+  if (!raices.some((raiz) => rutaNormalizada.startsWith(raiz))) {
     return enviarJson(res, 403, { error: "Acceso no permitido" });
   }
   fs.readFile(rutaNormalizada, (error, contenido) => {
