@@ -1,0 +1,255 @@
+@startuml CU28_FlujoPrincipal
+title CU 28: Registrar recepción de bolsín — flujo básico (patrón State)
+hide footbox
+skinparam sequenceMessageAlign left
+
+actor "Encargado de Bolsines" as Encargado
+boundary ":PantallaRegistrarRecepcionBolsin" as Pantalla
+control ":GestorRegistrarRecepcionBolsin" as Gestor
+entity "logueada:Sesion" as Sesion
+entity "logueado:Usuario" as Usuario
+entity "empleadoLogueado:Empleado" as Empleado
+entity "cmUsuarioLog:ComisionMedica" as CMUsuarioLog
+entity ":Bolsin" as Bolsines
+entity ":CambioEstadoBolsin" as CambiosBolsines
+entity ":EstadoBolsin" as EstadosBolsines
+entity "cmOrigen:ComisionMedica" as CMOrigen
+entity "bolsinSeleccionado:Bolsin" as Bolsin
+entity ":Remito" as Remito
+entity ":DetalleRemitos" as Detalle
+entity ":Documentacion" as Documentacion
+entity ":TipoDocumentacion" as Tipo
+entity "vigente:CambioEstadoBolsin" as CambioBolsin
+entity "actual:EnviadoBolsin" as EnviadoBolsin <<ConcreteState>>
+entity "siguiente:RecibidoEnCMDestino" as RecibidoBolsin <<ConcreteState>>
+entity "nuevo:CambioEstadoBolsin" as NuevoCambioBolsin
+entity "vigente:CambioEstadoRemito" as CambioRemito
+entity "actual:EnBolsinEnviadoRemito" as EstadoRemito <<ConcreteState>>
+entity "siguiente:RecibidoYAceptadoRemito" as RecibidoRemito <<ConcreteState>>
+entity "nuevo:CambioEstadoRemito" as NuevoCambioRemito
+entity "vigente:CambioEstadoDocumentacion" as CambioDoc
+entity "actual:EnBolsinEnviado" as EstadoDoc <<ConcreteState>>
+entity "siguiente:RecibidaYAceptada" as RecibidaDoc <<ConcreteState>>
+entity "nuevo:CambioEstadoDocumentacion" as NuevoCambioDoc
+participant "CU 29: Notificar recepción de bolsín" as Notificar
+
+== Pasos 1 y 2: CM del usuario logueado ==
+Encargado -> Pantalla : habilitarVentana(): void
+activate Pantalla
+Pantalla -> Gestor : registrarRecepcionBolsin(): void
+activate Gestor
+Gestor -> Gestor : buscarCMUsuario(): void
+activate Gestor
+Gestor -> Sesion : getCMUsuarioLog(): ComisionMedica
+activate Sesion
+Sesion -> Usuario : getCMEmpleado(): ComisionMedica
+activate Usuario
+Usuario -> Empleado : getComisionMedica(): ComisionMedica
+deactivate Usuario
+deactivate Sesion
+note right of Gestor
+  La instancia devuelta queda
+  referenciada como cmUsuarioLog.
+end note
+deactivate Gestor
+Gestor -> CMUsuarioLog : getNombre(): String
+Gestor -> Pantalla : mostrarCMUsuarioLog(nombreCMUsuarioLog: String): void
+
+== Pasos 3 y 4: bolsines en estado enviado para la CM del usuario ==
+Gestor -> Gestor : buscarBolsinesEstadoEnviado(): void
+activate Gestor
+Gestor -> CMUsuarioLog : buscarBolsinesEstadoEnviado(): Bolsin[]
+activate CMUsuarioLog
+loop Por cada bolsín de bolsinesDestino
+  CMUsuarioLog -> Bolsines : sosEnviado(): Boolean
+  activate Bolsines
+  Bolsines -> Bolsines : getCambioEstadoActual(): CambioEstadoBolsin
+  activate Bolsines
+  Bolsines -> CambiosBolsines : ~*sosActual(): Boolean
+  deactivate Bolsines
+  Bolsines -> CambiosBolsines : sosEnviado(): Boolean
+  activate CambiosBolsines
+  CambiosBolsines -> EstadosBolsines : esEnviado(): Boolean
+  deactivate CambiosBolsines
+  deactivate Bolsines
+end
+deactivate CMUsuarioLog
+note right of Gestor
+  El resultado (al menos un bolsín)
+  queda referenciado como bolsinesEstadoEnviado.
+end note
+deactivate Gestor
+loop Por cada bolsín de bolsinesEstadoEnviado
+  Gestor -> Bolsines : mostrarDatos(): String
+  activate Bolsines
+  Bolsines -> Bolsines : getNumeroPrecinto(): String
+  Bolsines -> Bolsines : getCMOrigen(): ComisionMedica
+  Bolsines -> CMOrigen : getNombre(): String
+  deactivate Bolsines
+end
+Gestor -> Pantalla : mostrarBolsinesEstadoEnviado(datosBolsines: String[]): void
+deactivate Gestor
+deactivate Pantalla
+
+== Pasos 5 a 7: bolsín seleccionado, remitos y documentación ==
+Encargado -> Pantalla : tomarSeleccionBolsin(numeroPrecinto: String): void
+activate Pantalla
+Pantalla -> Gestor : tomarSeleccionBolsin(numeroPrecinto: String): void
+activate Gestor
+loop Por cada bolsín de bolsinesEstadoEnviado, hasta encontrar el precinto seleccionado
+  Gestor -> Bolsines : getNumeroPrecinto(): String
+end
+note right of Gestor
+  El bolsín encontrado queda referenciado como
+  bolsinSeleccionado: es la misma instancia que se
+  consulta en el paso 6 y se recibe en el paso 11.
+end note
+Gestor -> Gestor : buscarRemitosAsociadosABolsin(): String[]
+activate Gestor
+Gestor -> Bolsin : buscarDatosRemitos(): String[]
+activate Bolsin
+loop Por cada remito del bolsín
+  Bolsin -> Remito : getDatos(): String
+  activate Remito
+  Remito -> Remito : getNumero(): String
+  loop Por cada detalle del remito
+    Remito -> Detalle : getDocumentacion(): Documentacion
+    Remito -> Documentacion : getAsunto(): String
+    Remito -> Documentacion : getTipoDocumentacion(): String
+    activate Documentacion
+    Documentacion -> Tipo : getNombre(): String
+    deactivate Documentacion
+  end
+  deactivate Remito
+end
+deactivate Bolsin
+deactivate Gestor
+Gestor -> Pantalla : mostrarDatosRemitos(datosRemitos: String[]): void
+Gestor -> Pantalla : mostrarOpcionesRecepcionBolsin(opcionesRecepcionBolsin: String[]): void
+deactivate Gestor
+deactivate Pantalla
+
+== Pasos 8 a 10: opción de recepción y confirmación ==
+Encargado -> Pantalla : tomarSeleccionOpcion(opcionRecepcion: String): void
+activate Pantalla
+Pantalla -> Gestor : tomarSeleccionOpcion(opcionRecepcion: String): void
+activate Gestor
+note right of Gestor
+  opcionRecepcion = «El contenido del bolsín es igual al registrado».
+  datosRecepcion = opcionRecepcion: es el dato que usa el State
+  para evaluar la guarda [documentación recibida = documentación registrada].
+end note
+Gestor -> Gestor : solicitarConfirmacionOpc(): void
+activate Gestor
+Gestor -> Pantalla : mostrarSolicitudConfirmacion(opcionRecepcion: String): void
+deactivate Gestor
+deactivate Gestor
+deactivate Pantalla
+
+Encargado -> Pantalla : confirmarSeleccionOpc(): void
+activate Pantalla
+Pantalla -> Gestor : tomarConfirmacionOpc(): void
+activate Gestor
+
+== Paso 11: actualización de estados (rediseño por el patrón State) ==
+Gestor -> Gestor : actualizarEstadoBolsin(): void
+activate Gestor
+Gestor -> Gestor : obtenerFechaHoraActual(): DateTime
+Gestor -> Sesion : conocerEmpleado(): Empleado
+activate Sesion
+Sesion -> Usuario : conocerEmpleado(): Empleado
+deactivate Sesion
+note right of Gestor
+  El empleado devuelto es el responsableCE.
+end note
+Gestor -> Bolsin : recibir(datosRecepcion: String, fechaHoraActual: DateTime, responsableCE: Empleado): void
+activate Bolsin
+Bolsin -> Bolsin : getCambioEstadoActual(): CambioEstadoBolsin
+activate Bolsin
+Bolsin -> CambioBolsin : ~*sosActual(): Boolean
+deactivate Bolsin
+Bolsin -> CambioBolsin : getEstado(): EstadoBolsin
+Bolsin -> EnviadoBolsin : recibir(): EstadoBolsin
+activate EnviadoBolsin
+create RecibidoBolsin
+EnviadoBolsin --> RecibidoBolsin : new(): RecibidoEnCMDestino
+deactivate EnviadoBolsin
+
+loop Por cada remito del bolsín
+  Bolsin -> Remito : recibir(datosRecepcion: String, fechaHoraActual: DateTime, responsableCE: Empleado): void
+  activate Remito
+  Remito -> Remito : getCambioEstadoActual(): CambioEstadoRemito
+  activate Remito
+  Remito -> CambioRemito : ~*sosActual(): Boolean
+  deactivate Remito
+  Remito -> CambioRemito : getEstado(): EstadoRemito
+
+  loop Por cada detalle del remito
+    Remito -> Detalle : actualizarEstadoDoc(datosRecepcion: String, fechaHoraActual: DateTime, responsableCE: Empleado): void
+    activate Detalle
+    Detalle -> Documentacion : recibir(datosRecepcion: String, fechaHoraActual: DateTime, responsableCE: Empleado): void
+    activate Documentacion
+    Documentacion -> Documentacion : getCambioEstadoActual(): CambioEstadoDocumentacion
+    activate Documentacion
+    Documentacion -> CambioDoc : ~*sosActual(): Boolean
+    deactivate Documentacion
+    Documentacion -> CambioDoc : getEstado(): EstadoDocumentacion
+    Documentacion -> EstadoDoc : recibir(datosRecepcion: String): EstadoDocumentacion
+    activate EstadoDoc
+    create RecibidaDoc
+    EstadoDoc --> RecibidaDoc : new(): RecibidaYAceptada
+    deactivate EstadoDoc
+    Documentacion -> Documentacion : setEstado(estadoNuevo: EstadoDocumentacion, fechaHoraActual: DateTime, responsableCE: Empleado): void
+    activate Documentacion
+    Documentacion -> Documentacion : crearCambioEstadoDocumentacion(estadoNuevo: EstadoDocumentacion, fechaHoraActual: DateTime, responsableCE: Empleado): void
+    activate Documentacion
+    Documentacion -> CambioDoc : setFechaHoraFin(fechaHoraActual: DateTime): void
+    create NuevoCambioDoc
+    Documentacion --> NuevoCambioDoc : new(fechaHoraActual: DateTime, estadoNuevo: EstadoDocumentacion, responsableCE: Empleado): CambioEstadoDocumentacion
+    deactivate Documentacion
+    deactivate Documentacion
+    deactivate Documentacion
+    deactivate Detalle
+  end
+
+  Remito -> EstadoRemito : recibir(datosRecepcion: String): EstadoRemito
+  activate EstadoRemito
+  create RecibidoRemito
+  EstadoRemito --> RecibidoRemito : new(): RecibidoYAceptadoRemito
+  deactivate EstadoRemito
+  Remito -> Remito : setEstado(estadoNuevo: EstadoRemito, fechaHoraActual: DateTime, responsableCE: Empleado): void
+  activate Remito
+  Remito -> Remito : crearCambioEstadoRemito(estadoNuevo: EstadoRemito, fechaHoraActual: DateTime, responsableCE: Empleado): void
+  activate Remito
+  Remito -> CambioRemito : setFechaHoraFin(fechaHoraActual: DateTime): void
+  create NuevoCambioRemito
+  Remito --> NuevoCambioRemito : new(fechaHoraActual: DateTime, estadoNuevo: EstadoRemito, responsableCE: Empleado): CambioEstadoRemito
+  deactivate Remito
+  deactivate Remito
+  deactivate Remito
+end
+
+Bolsin -> Bolsin : setEstado(estadoNuevo: EstadoBolsin, fechaHoraActual: DateTime, responsableCE: Empleado): void
+activate Bolsin
+Bolsin -> Bolsin : crearCambioEstadoBolsin(estadoNuevo: EstadoBolsin, fechaHoraActual: DateTime, responsableCE: Empleado): void
+activate Bolsin
+Bolsin -> CambioBolsin : setFechaHoraFin(fechaHoraActual: DateTime): void
+create NuevoCambioBolsin
+Bolsin --> NuevoCambioBolsin : new(fechaHoraActual: DateTime, estadoNuevo: EstadoBolsin, responsableCE: Empleado): CambioEstadoBolsin
+deactivate Bolsin
+deactivate Bolsin
+deactivate Bolsin
+deactivate Gestor
+
+== Paso 12: CU 29 y fin del caso de uso ==
+Gestor -> Notificar : <<include>> notificarRecepcionBolsin(bolsinSeleccionado: Bolsin): void
+note right of Gestor
+  Al CU 29 se le entrega el bolsín recibido: su CM de origen,
+  su número de precinto y sus remitos con la documentación
+  en su nuevo estado.
+end note
+Gestor -> Pantalla : mostrarEjecucionExitosa(): void
+Gestor -> Gestor : finCU(): void
+deactivate Gestor
+deactivate Pantalla
+@enduml

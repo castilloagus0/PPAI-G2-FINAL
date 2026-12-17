@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    image: ppai-g2
+    container_name: ppai-g2
+    init: true # reenvía SIGTERM a Node para que `docker compose down` cierre limpio
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      # ebolsines → Villa María | ebolsines.central → Comisión Médica Central
+      USUARIO: ${USUARIO:-ebolsines}
+      DB_STORAGE: /app/data/ppai.sqlite
+    volumes:
+      - ppai-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  # Volumen con nombre: los datos persisten aunque se borre el contenedor.
+  # Sólo se pierden con `docker compose down -v`.
+  ppai-data:

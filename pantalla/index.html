@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registrar recepción de bolsín</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/pantalla/styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 900 150" preserveAspectRatio="xMidYMax slice">
+          <path d="M0 150V96c90-34 170-30 260-6s170 22 260-14 170-30 250-6 100 18 130 26v54Z" fill="#cfe8d4" opacity=".75" />
+          <path d="M0 150v-30c110-26 190-18 290 0s190 16 290-6 220-14 320 12v24Z" fill="#b9dcc3" opacity=".8" />
+          <g transform="translate(0 22)"><path d="M300 70 400 40 520 66 640 34" fill="none" stroke="#7fb3d6" stroke-width="2" stroke-dasharray="5 6" />
+          <g fill="#ffffff" stroke="#8cb8d8" stroke-width="2">
+            <rect x="388" y="22" width="24" height="26" rx="4" />
+            <rect x="508" y="48" width="24" height="26" rx="4" />
+            <rect x="628" y="16" width="24" height="26" rx="4" />
+          </g>
+          <g fill="#e25555">
+            <path d="M398 30h4v4h4v4h-4v4h-4v-4h-4v-4h4Z" />
+            <path d="M518 56h4v4h4v4h-4v4h-4v-4h-4v-4h4Z" />
+            <path d="M638 24h4v4h4v4h-4v4h-4v-4h-4v-4h4Z" />
+          </g></g>
+        </svg>
+      </div>
+
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>
+        </span>
+        <div>
+          <h1>Gestión de <span>Bolsines</span></h1>
+          <p id="cmSede"></p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span class="user-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6" /><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4" /></svg>
+          Encargado de Bolsines
+        </span>
+        <span class="cm-chip">
+          <svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.2A7 7 0 0 0 5 9.8C5 14.8 12 21 12 21Z" /><circle cx="12" cy="10" r="2.4" /></svg>
+          <span class="chip-label">CM actual:</span>
+          <strong id="cmActual">...</strong>
+        </span>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" aria-label="Navegacion principal">
+        <nav class="nav">
+          <a href="#" title="Dashboard">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20H4Z" /><path d="M10 20v-5h4v5" /></svg>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a class="active" href="#" title="Recepciones">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="11.5" rx="2.5" /><path d="M9 8V6.5A1.5 1.5 0 0 1 10.500 5h3A1.5 1.5 0 0 1 15 6.500V8M3.500 13.500h17" /></svg>
+            <span class="nav-label">Recepciones</span>
+          </a>
+          <a href="#" title="Remitos">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.500" /><path d="M9 4.500h6M9 10h6M9 14h6" /></svg>
+            <span class="nav-label">Remitos</span>
+          </a>
+          <a href="#" title="Reportes">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3Z" /><path d="M14 10h4l3 3v3h-7Z" /><circle cx="7" cy="17.500" r="1.600" /><circle cx="17" cy="17.500" r="1.600" /></svg>
+            <span class="nav-label">Reportes</span>
+          </a>
+          <a href="#" title="Configuracion">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800" /></svg>
+            <span class="nav-label">Configuracion</span>
+          </a>
+        </nav>
+
+        <button class="logout" type="button" title="Cerrar sesion">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4" /><path d="M15 8l4 4-4 4M19 12H9" /></svg>
+          <span class="nav-label">Cerrar sesion</span>
+        </button>
+      </aside>
+
+      <main class="app">
+        <header class="topbar">
+          <span class="page-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.500" width="14" height="16.500" rx="2.500" /><path d="M9 4V3.500h6V4M8.500 13l2.500 2.500 4.500-5" /></svg>
+          </span>
+          <div class="title-group">
+            <h2>Registrar recepción de bolsín</h2>
+            <p class="subtitle">Verificá la documentación recibida y registrá la recepción en el sistema.</p>
+          </div>
+        </header>
+
+        <section class="workspace">
+          <section class="panel pending-panel" aria-labelledby="tituloBolsines">
+            <div class="panel-heading">
+              <span class="head-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.500" /><path d="m4 7 8 6 8-6" /></svg>
+              </span>
+              <h3 id="tituloBolsines">Bolsines enviados a mi CM</h3>
+            </div>
+
+            <div class="filters" aria-label="Filtros de bolsines">
+              <div class="filter">
+                <label for="filtroOrigen">CM origen</label>
+                <div class="field">
+                  <span>⌕</span>
+                  <input id="filtroOrigen" type="search" placeholder="Filtrar por origen" />
+                </div>
+              </div>
+
+              <div class="filter">
+                <label for="filtroPrecinto">N° de precinto</label>
+                <div class="field">
+                  <span>#</span>
+                  <input id="filtroPrecinto" type="search" placeholder="Buscar precinto..." />
+                </div>
+              </div>
+            </div>
+
+            <div class="table-shell">
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>CM origen</th>
+                    <th>Nro. precinto</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaBolsines"></tbody>
+              </table>
+            </div>
+            <p id="sinBolsines" class="aviso-recepcion" role="status" hidden></p>
+          </section>
+
+          <section class="panel detail-panel" aria-labelledby="tituloDetalle">
+            <div class="detail-header">
+              <span class="head-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="8" width="17" height="11.500" rx="2.500" /><path d="M9 8V6.500A1.500 1.500 0 0 1 10.500 5h3A1.500 1.500 0 0 1 15 6.500V8M3.500 13.500h17" /></svg>
+              </span>
+              <h3 id="tituloDetalle">Bolsín seleccionado</h3>
+              <span class="precinto-chip" id="precintoSeleccionado"># ...</span>
+            </div>
+
+            <div class="detail-content">
+              <section class="section-block" aria-labelledby="tituloDocumentacion">
+                <div class="section-title">
+                  <span class="section-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.500h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.500a1 1 0 0 1 1-1Z" /><path d="M13.500 3.500V8H18M9 13h6M9 17h6" /></svg>
+                  </span>
+                  <h4 id="tituloDocumentacion">Remitos y documentación</h4>
+                </div>
+                <div id="remitosContainer" class="remitos"></div>
+              </section>
+
+              <form id="opcionesForm" class="options-box" hidden>
+                <div class="section-title">
+                  <span class="section-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="m8.500 12 2.500 2.500 4.500-5" /></svg>
+                  </span>
+                  <h4>Recepción del bolsín</h4>
+                </div>
+                <div id="opcionesContainer"></div>
+              </form>
+            </div>
+
+            <footer class="actions">
+              <button id="btnCancelar" class="secondary" type="button">Cancelar</button>
+              <button id="btnRegistrar" class="primary" type="button" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500" /></svg>
+                Registrar recepción
+              </button>
+            </footer>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div id="modalConfirmacion" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <span class="modal-badge">Confirmación</span>
+        <h3>Confirmar recepción</h3>
+        <p id="mensajeConfirmacion"></p>
+        <div class="modal-actions">
+          <button id="btnCancelarConfirmacion" class="secondary" type="button">Cancelar</button>
+          <button id="btnConfirmar" class="primary" type="button">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <script src="/pantalla/PantallaRegistrarRecepcionBolsin.js"></script>
+    <script src="/pantalla/app.js"></script>
+  </body>
+</html>

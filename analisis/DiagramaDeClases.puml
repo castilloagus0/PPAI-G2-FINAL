@@ -1,0 +1,339 @@
+@startuml CU28_Clases_State
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+title Diagrama de clases del caso de uso número 28: Registrar recepción de bolsín
+
+' ===================== Fabricaciones puras =====================
+class PantallaRegistrarRecepcionBolsin <<boundary>> {
+  - cmUsuarioLog: String
+  - bolsinesEstadoEnviado: String[]
+  - bolsinSeleccionado: String
+  - opcionesRecepcionBolsin: String[]
+  - opcionSeleccionada: String
+  - opcionCancelar: Boton
+  - opcionConfirmar: Boton
+  + habilitarVentana(): void
+  + mostrarCMUsuarioLog(nombreCMUsuarioLog: String): void
+  + mostrarBolsinesEstadoEnviado(datosBolsines: String[]): void
+  + tomarSeleccionBolsin(numeroPrecinto: String): void
+  + mostrarDatosRemitos(datosRemitos: String[]): void
+  + mostrarOpcionesRecepcionBolsin(opcionesRecepcionBolsin: String[]): void
+  + tomarSeleccionOpcion(opcionRecepcion: String): void
+  + mostrarSolicitudConfirmacion(opcionRecepcion: String): void
+  + confirmarSeleccionOpc(): void
+  + mostrarEjecucionExitosa(): void
+}
+
+class GestorRegistrarRecepcionBolsin <<control>> {
+  - opcionesRecepcionBolsin: String[]
+  - datosRecepcion: String
+  - fechaHoraActual: DateTime
+  + registrarRecepcionBolsin(): void
+  + buscarCMUsuario(): void
+  + buscarBolsinesEstadoEnviado(): void
+  + tomarSeleccionBolsin(numeroPrecinto: String): void
+  + buscarRemitosAsociadosABolsin(): String[]
+  + tomarSeleccionOpcion(opcionRecepcion: String): void
+  + solicitarConfirmacionOpc(): void
+  + tomarConfirmacionOpc(): void
+  + actualizarEstadoBolsin(): void
+  + obtenerFechaHoraActual(): DateTime
+  + finCU(): void
+}
+
+' ===================== Sesión y usuario =====================
+class Sesion {
+  - fechaHoraIn: DateTime
+  - fechaHoraEg: DateTime
+  + getCMUsuarioLog(): ComisionMedica
+  + conocerEmpleado(): Empleado
+}
+
+class Usuario {
+  - nombre: String
+  - password: String
+  + getCMEmpleado(): ComisionMedica
+  + conocerEmpleado(): Empleado
+}
+
+class Rol {
+  - denominacion: String
+}
+
+class Empleado {
+  - legajo: String
+  - apellido: String
+  - email: String
+  - nombre: String
+  + getComisionMedica(): ComisionMedica
+}
+
+class ComisionMedica {
+  - codigo: String
+  - direccion: String
+  - email: String
+  - nombre: String
+  - telefono: String
+  + getNombre(): String
+  + buscarBolsinesEstadoEnviado(): Bolsin[]
+}
+
+' ===================== Contextos del patrón State =====================
+class Bolsin <<Context>> {
+  - fecha: Date
+  - numeroPrecinto: String
+  - numeroBolsin: String
+  - numeroDerecinto: String
+  - peso: Decimal
+  + getNumeroPrecinto(): String
+  + getCMOrigen(): ComisionMedica
+  + mostrarDatos(): String
+  + buscarDatosRemitos(): String[]
+  + sosEnviado(): Boolean
+  + recibir(datosRecepcion: String, fechaHoraActual: DateTime, responsableCE: Empleado): void
+  - getCambioEstadoActual(): CambioEstadoBolsin
+  - setEstado(estadoNuevo: EstadoBolsin, fechaHoraActual: DateTime, responsableCE: Empleado): void
+  - crearCambioEstadoBolsin(estadoNuevo: EstadoBolsin, fechaHoraActual: DateTime, responsableCE: Empleado): void
+}
+
+class Remito <<Context>> {
+  - fecha: Date
+  - numero: String
+  - remito: String
+  + getNumero(): String
+  + getDatos(): String
+  + recibir(datosRecepcion: String, fechaHoraActual: DateTime, responsableCE: Empleado): void
+  - getCambioEstadoActual(): CambioEstadoRemito
+  - setEstado(estadoNuevo: EstadoRemito, fechaHoraActual: DateTime, responsableCE: Empleado): void
+  - crearCambioEstadoRemito(estadoNuevo: EstadoRemito, fechaHoraActual: DateTime, responsableCE: Empleado): void
+}
+
+class DetalleRemitos {
+  - areaCMCDestino: String
+  + getDocumentacion(): Documentacion
+  + actualizarEstadoDoc(datosRecepcion: String, fechaHoraActual: DateTime, responsableCE: Empleado): void
+}
+
+class Documentacion <<Context>> {
+  - asunto: String
+  - fechaBase: Date
+  - numero: String
+  + getAsunto(): String
+  + getTipoDocumentacion(): String
+  + remitar(fechaHoraActual: DateTime, responsableCE: Empleado): void
+  + cancelar(fechaHoraActual: DateTime, responsableCE: Empleado): void
+  + agregarABolsin(remitosEnBolsin: Boolean, fechaHoraActual: DateTime, responsableCE: Empleado): void
+  + modificarDocEnBolsin(documentacionPermanece: Boolean, fechaHoraActual: DateTime, responsableCE: Empleado): void
+  + eliminarDeBolsin(documentacionPermanece: Boolean, fechaHoraActual: DateTime, responsableCE: Empleado): void
+  + enviar(fechaHoraActual: DateTime, responsableCE: Empleado): void
+  + recibir(datosRecepcion: String, fechaHoraActual: DateTime, responsableCE: Empleado): void
+  + rechazar(datosRecepcion: String, fechaHoraActual: DateTime, responsableCE: Empleado): void
+  + corregir(fechaHoraActual: DateTime, responsableCE: Empleado): void
+  + darDebaja(fechaHoraActual: DateTime, responsableCE: Empleado): void
+  - getCambioEstadoActual(): CambioEstadoDocumentacion
+  - setEstado(estadoNuevo: EstadoDocumentacion, fechaHoraActual: DateTime, responsableCE: Empleado): void
+  - crearCambioEstadoDocumentacion(estadoNuevo: EstadoDocumentacion, fechaHoraActual: DateTime, responsableCE: Empleado): void
+}
+
+class TipoDocumentacion {
+  - descripcion: String
+  - nombre: String
+  + getNombre(): String
+}
+
+' ===================== Historiales =====================
+class CambioEstadoBolsin {
+  - fechaHoraInicio: DateTime
+  - fechaHoraFin: DateTime
+  + new(fechaHoraActual: DateTime, estadoNuevo: EstadoBolsin, responsableCE: Empleado): CambioEstadoBolsin
+  + sosActual(): Boolean
+  + sosEnviado(): Boolean
+  + getEstado(): EstadoBolsin
+  + setFechaHoraFin(fechaHoraActual: DateTime): void
+}
+
+class CambioEstadoRemito {
+  - fechaHoraInicio: DateTime
+  - fechaHoraFin: DateTime
+  + new(fechaHoraActual: DateTime, estadoNuevo: EstadoRemito, responsableCE: Empleado): CambioEstadoRemito
+  + sosActual(): Boolean
+  + getEstado(): EstadoRemito
+  + setFechaHoraFin(fechaHoraActual: DateTime): void
+}
+
+class CambioEstadoDocumentacion {
+  - fechaHoraInicio: DateTime
+  - fechaHoraFin: DateTime
+  + new(fechaHoraActual: DateTime, estadoNuevo: EstadoDocumentacion, responsableCE: Empleado): CambioEstadoDocumentacion
+  + sosActual(): Boolean
+  + getEstado(): EstadoDocumentacion
+  + setFechaHoraFin(fechaHoraActual: DateTime): void
+}
+
+' ===================== Jerarquías State =====================
+abstract class Estado {
+  - ambito: String
+  - descripcion: String
+  - nombre: String
+  + getAmbito(): String
+  + getDescripcion(): String
+  + getNombre(): String
+}
+
+abstract class EstadoBolsin <<State>> {
+  + recibir(): EstadoBolsin
+  + esEnviado(): Boolean
+}
+
+class EnviadoBolsin <<ConcreteState>> {
+  + recibir(): EstadoBolsin
+  + esEnviado(): Boolean
+}
+
+class RecibidoEnCMDestino <<ConcreteState>> {
+  + new(): RecibidoEnCMDestino
+}
+
+abstract class EstadoRemito <<State>> {
+  + recibir(datosRecepcion: String): EstadoRemito
+}
+
+class EnBolsinEnviadoRemito <<ConcreteState>> {
+  + recibir(datosRecepcion: String): EstadoRemito
+}
+
+class RecibidoYAceptadoRemito <<ConcreteState>> {
+  + new(): RecibidoYAceptadoRemito
+}
+
+abstract class EstadoDocumentacion <<State>> {
+  + remitar(): EstadoDocumentacion
+  + cancelar(): EstadoDocumentacion
+  + agregarABolsin(remitosEnBolsin: Boolean): EstadoDocumentacion
+  + modificarDocEnBolsin(documentacionPermanece: Boolean): EstadoDocumentacion
+  + eliminarDeBolsin(documentacionPermanece: Boolean): EstadoDocumentacion
+  + enviar(): EstadoDocumentacion
+  + recibir(datosRecepcion: String): EstadoDocumentacion
+  + rechazar(datosRecepcion: String): EstadoDocumentacion
+  + corregir(): EstadoDocumentacion
+  + darDebaja(): EstadoDocumentacion
+}
+
+class Registrada <<ConcreteState>> {
+  + remitar(): EstadoDocumentacion
+  + darDebaja(): EstadoDocumentacion
+}
+
+class EnRemito <<ConcreteState>> {
+  + cancelar(): EstadoDocumentacion
+  + agregarABolsin(remitosEnBolsin: Boolean): EstadoDocumentacion
+}
+
+class EnBolsinSaliente <<ConcreteState>> {
+  + modificarDocEnBolsin(documentacionPermanece: Boolean): EstadoDocumentacion
+  + eliminarDeBolsin(documentacionPermanece: Boolean): EstadoDocumentacion
+  + enviar(): EstadoDocumentacion
+}
+
+class EnBolsinEnviado <<ConcreteState>> {
+  + recibir(datosRecepcion: String): EstadoDocumentacion
+}
+
+class RecibidaYAceptada <<ConcreteState>> {
+  + new(): RecibidaYAceptada
+}
+
+class RecibidaYRechazada <<ConcreteState>> {
+  + corregir(): EstadoDocumentacion
+}
+
+class ParaRedirigir <<ConcreteState>> {
+  + recibir(datosRecepcion: String): EstadoDocumentacion
+  + rechazar(datosRecepcion: String): EstadoDocumentacion
+}
+
+class NoRecibida <<ConcreteState>> {
+  + corregir(): EstadoDocumentacion
+  + darDebaja(): EstadoDocumentacion
+}
+
+class DeBaja <<ConcreteState>> {
+}
+
+' ===================== Pantalla <-> Gestor (navegabilidad doble) =====================
+PantallaRegistrarRecepcionBolsin "pantalla 1" <-right-> "gestor 1" GestorRegistrarRecepcionBolsin
+
+' ===================== Gestor: dependencia y roles que conserva durante el CU =====================
+GestorRegistrarRecepcionBolsin .right.> Sesion : <<use>>
+GestorRegistrarRecepcionBolsin -down-> "cmUsuarioLog 1" ComisionMedica
+GestorRegistrarRecepcionBolsin -down-> "bolsinesEstadoEnviado 0..*" Bolsin
+GestorRegistrarRecepcionBolsin -down-> "bolsinSeleccionado 0..1" Bolsin
+
+' ===================== Sesion -> Usuario -> Empleado -> ComisionMedica =====================
+Sesion -right-> "usuario 1" Usuario
+Usuario -up-> "rol 1" Rol
+Usuario -down-> "empleado 1" Empleado
+Empleado -down-> "comisionMedica 1" ComisionMedica
+
+' ===================== ComisionMedica <-> Bolsin (roles origen y destino) =====================
+ComisionMedica "cmDestino 1" <-down-> "bolsinesDestino 0..*" Bolsin
+Bolsin "0..*" -up-> "cmOrigen 1" ComisionMedica
+
+' ===================== Bolsin -> Remito -> DetalleRemitos -> Documentacion -> TipoDocumentacion =====================
+Bolsin o-right-> "remitos 1..*" Remito
+Remito *-right-> "detalles 1..*" DetalleRemitos
+DetalleRemitos -right-> "documentacion 1" Documentacion
+Remito ..> Documentacion : <<use>>
+Documentacion -up-> "tipoDocumentacion 1" TipoDocumentacion
+
+' ===================== Historiales de estado =====================
+Bolsin *-down-> "cambiosEstado 1..*" CambioEstadoBolsin
+Remito *-down-> "cambiosEstado 1..*" CambioEstadoRemito
+Documentacion *-down-> "cambiosEstado 1..*" CambioEstadoDocumentacion
+
+CambioEstadoBolsin -down-> "estado 1" EstadoBolsin
+CambioEstadoRemito -down-> "estado 1" EstadoRemito
+CambioEstadoDocumentacion -down-> "estado 1" EstadoDocumentacion
+
+CambioEstadoBolsin -left-> "responsableCE 1" Empleado
+CambioEstadoRemito -left-> "responsableCE 1" Empleado
+CambioEstadoDocumentacion -left-> "responsableCE 1" Empleado
+
+' ===================== Estado actual derivado =====================
+Bolsin -down-> "/estadoActual 1" EstadoBolsin
+Remito -down-> "/estadoActual 1" EstadoRemito
+Documentacion -down-> "/estadoActual 1" EstadoDocumentacion
+
+note bottom of CambioEstadoDocumentacion
+  /estadoActual: estado del único cambio vigente
+  del historial (sosActual() = true), en los tres
+  contextos: Bolsin, Remito y Documentacion.
+end note
+
+' ===================== Generalización =====================
+EstadoBolsin -up-|> Estado
+EstadoRemito -up-|> Estado
+EstadoDocumentacion -up-|> Estado
+
+EstadoBolsin <|-down- EnviadoBolsin
+EstadoBolsin <|-down- RecibidoEnCMDestino
+EstadoRemito <|-down- EnBolsinEnviadoRemito
+EstadoRemito <|-down- RecibidoYAceptadoRemito
+EstadoDocumentacion <|-down- Registrada
+EstadoDocumentacion <|-down- EnRemito
+EstadoDocumentacion <|-down- EnBolsinSaliente
+EstadoDocumentacion <|-down- EnBolsinEnviado
+EstadoDocumentacion <|-down- RecibidaYAceptada
+EstadoDocumentacion <|-down- RecibidaYRechazada
+EstadoDocumentacion <|-down- ParaRedirigir
+EstadoDocumentacion <|-down- NoRecibida
+EstadoDocumentacion <|-down- DeBaja
+
+' ===================== Dependencias de creación (paso 11) =====================
+EnviadoBolsin .right.> RecibidoEnCMDestino : <<create>>
+EnBolsinEnviadoRemito .right.> RecibidoYAceptadoRemito : <<create>>
+EnBolsinEnviado .right.> RecibidaYAceptada : <<create>>
+@enduml

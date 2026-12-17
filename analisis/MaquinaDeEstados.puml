@@ -1,0 +1,44 @@
+@startuml Maquina de Estados
+
+title Máquina de Estados: Documentación 
+
+state "Registrada" as REGISTRADA
+state "En Remito" as EN_REMITO
+state "En Bolsín Saliente" as BOLSIN_SALIENTE
+state "En Bolsín Enviado" as BOLSIN_ENVIADO
+state "Recibida y Aceptada" as RECIBIDA_ACEPTADA
+state "Recibida y Rechazada" as RECIBIDA_RECHAZADA
+state "Para Redirigir" as REDIRIGIR
+state "No Recibida" as NO_RECIBIDA
+state "De Baja" as DE_BAJA
+
+[*] --> REGISTRADA : CU7 / new()
+
+REGISTRADA --> EN_REMITO : CU15 / remitar() 
+EN_REMITO --> REGISTRADA : CU17 / cancelar() 
+
+EN_REMITO --> BOLSIN_SALIENTE : CU19-20\nagregarABolsin(remitosEnBolsin)\n[remitos en bolsin=si]
+BOLSIN_SALIENTE --> EN_REMITO : CU20-21 \neliminarDeBolsin(documentacionPermanece) \n[documentacion se queda en bolsin = no]
+BOLSIN_SALIENTE --> BOLSIN_ENVIADO : CU27 / enviar()
+BOLSIN_SALIENTE --> BOLSIN_SALIENTE : CU20 / modificarDocEnBolsin(documentacionPermanece)\n[documentacion se queda en bolsin = si]
+
+BOLSIN_ENVIADO --> RECIBIDA_ACEPTADA : CU28 (flujo básico) / recibir(datosRecepcion)\n[documentación recibida = documentación registrada]
+BOLSIN_ENVIADO --> RECIBIDA_RECHAZADA : CU28 / recibir(datosRecepcion)\n[documentación recibida ≠ documentación registrada] ó [CM ≠ CM Destino]
+BOLSIN_ENVIADO --> NO_RECIBIDA : CU28 / recibir(datosRecepcion)\n[documentacion=incompleta]
+BOLSIN_ENVIADO --> REDIRIGIR : CU28 / recibir(datosRecepcion)\n[CM = CMC]
+
+NO_RECIBIDA --> REGISTRADA : CU 21 / corregir()
+NO_RECIBIDA --> DE_BAJA : CU9 / darDebaja() 
+
+RECIBIDA_RECHAZADA --> REGISTRADA : CU 31 / corregir()
+
+REDIRIGIR --> RECIBIDA_ACEPTADA : CU 28 / recibir(datosRecepcion)\n[documentación recibida = documentación registrada]
+REDIRIGIR --> RECIBIDA_RECHAZADA : CU 28 / rechazar(datosRecepcion)\n[documentación recibida ≠ documentación registrada]
+
+REGISTRADA --> DE_BAJA : CU9 / darDebaja() 
+
+DE_BAJA --> [*]
+RECIBIDA_ACEPTADA --> [*]
+
+@enduml
+

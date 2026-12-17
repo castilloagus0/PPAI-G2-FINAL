@@ -1,0 +1,14 @@
+node_modules
+data
+*.sqlite
+.git
+.gitignore
+.env
+test
+*.md
+*.png
+*.svg
+*.puml
+Dockerfile
+docker-compose.yml
+.dockerignore
