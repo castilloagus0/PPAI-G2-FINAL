@@ -15,6 +15,8 @@ Elegí una de estas dos opciones:
 - **Node.js 22** y npm
 - **Docker** con Docker Compose
 
+> **No corras `npm audit fix --force`.** Para "arreglar" las vulnerabilidades baja Sequelize a la versión 3 (de 2017), que es incompatible con el proyecto: el servidor no arranca (`no such column: remito_id`). Las dependencias ya están en versiones sin vulnerabilidades conocidas. Si ya lo corriste, volvé atrás con `git checkout -- package.json package-lock.json`, corré `npm ci` y después `npm run db:reset`.
+
 **No hace falta instalar SQLite.** El motor viene incluido en la dependencia `sqlite3`, que se instala con `npm ci`. La base de datos es un único archivo y se crea sola la primera vez, con datos de ejemplo.
 
 ## Opción 1: correr con Node.js
@@ -66,7 +68,9 @@ La carpeta `data/` no se sube al repositorio porque está en `.gitignore`.
 
 Cualquiera de estas opciones sirve. Ninguna es necesaria para correr el sistema.
 
-- **Visor gráfico:** [DB Browser for SQLite](https://sqlitebrowser.org/) (en Ubuntu, `sudo apt install sqlitebrowser`) o la extensión *SQLite Viewer* de VS Code. Abrí `data/ppai.sqlite`.
+- **Visor gráfico simple:** [DB Browser for SQLite](https://sqlitebrowser.org/) (en Ubuntu, `sudo apt install sqlitebrowser`). Abrí `data/ppai.sqlite`; en *Examinar datos* ves cada tabla y en *Ejecutar SQL* corrés consultas.
+- **Cliente parecido a MySQL Workbench:** [DBeaver Community](https://dbeaver.io/) (en Ubuntu, `sudo snap install dbeaver-ce`). Creá una conexión nueva de tipo *SQLite* y elegí `data/ppai.sqlite` como archivo. También muestra el diagrama de tablas.
+- **Dentro de VS Code:** la extensión *SQLite Viewer*.
 - **Consola:** `sudo apt install sqlite3` y después `sqlite3 data/ppai.sqlite`.
 - **Base de Docker:** copiala primero a tu máquina con `docker cp ppai-g2:/app/data/ppai.sqlite ./ppai-docker.sqlite`.
 

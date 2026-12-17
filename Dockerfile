@@ -2,7 +2,7 @@
 # sqlite3 es un módulo nativo: si no hay binario precompilado para la
 # plataforma, npm lo compila. Las herramientas de compilación quedan sólo
 # en esta etapa y no llegan a la imagen final.
-FROM node:22-bookworm-slim AS dependencias
+FROM node:22-trixie-slim AS dependencias
 WORKDIR /app
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 make g++ \
@@ -11,7 +11,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 # ---- Etapa 2: ejecución ----
-FROM node:22-bookworm-slim
+FROM node:22-trixie-slim
 WORKDIR /app
 
 ENV NODE_ENV=production \
